@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Interval quiz</title>
+<meta name="claude:search" content="A musical interval ear training quiz with a hands-free audio mode for the car: it plays two notes on bass or piano, waits while you say the interval out loud, then speaks the answer and moves on. Eight levels start with two intervals and add more. Other modes score you by ear, on a bass fretboard, or by finding a note. Choose intervals, starting notes, directions and sounds. Lake blue page with a rosewood band. Also: interval trainer, fretboard trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#8cc5da"><meta name="apple-mobile-web-app-title" content="Intervals">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8cc5da,#123543);--ink:light-dark(#0c222c,#e9f5f9);--card:light-dark(#f4fafb,#1c4757);--line:light-dark(#0c222c,#8cc5da);--red:light-dark(#c42f22,#ff8172);--onred:light-dark(#fff,#2a0905)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Chivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.in{max-width:900px;margin:auto;padding:0 16px}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}h2{font-size:22px;line-height:1.15;margin:0 0 12px}p{margin:0}
+button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:8px;min-height:46px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disabled{cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 14px!important}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:0 1 520px;width:100%}@media(max-width:480px){.seg{grid-template-columns:1fr 1fr}}.seg button{flex:1;background:none;border-color:var(--line);padding:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="in"><h1>Interval quiz</h1>
+<div class="seg" id="modes" role="group" aria-label="Quiz type"></div></header>
+<style>
+#neck{background:linear-gradient(#5b3426,#40231a);color:#f6ece3;box-shadow:0 5px 0 #26130d}
+#board{display:grid;grid-template-columns:22px repeat(6,minmax(0,1fr));max-width:900px;margin:auto;padding:0 10px}
+#board b{display:grid;place-items:center;font-weight:600;font-size:14px}
+#board button{position:relative;height:clamp(46px,8vw,58px);border:0;border-right:3px solid #c9c4bb;border-radius:0;background:none;color:inherit;padding:0;display:grid;place-items:center}
+#board button.open{background:#0003;border-right:7px solid #f3ead9}
+#board button::before{content:"";position:absolute;inset:50% -3px auto 0;height:var(--w);background:linear-gradient(#f3efe8,#8d8780);transform:translateY(-50%)}
+#board button.dot::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#e9dfd0;opacity:.75}
+#board button:focus-visible{outline-offset:-4px;outline-color:#fff}
+#board i{position:relative;z-index:2;font:800 14px/36px Chivo,Arial,sans-serif;min-width:36px;height:36px;border-radius:18px;background:#fff;color:#0c222c;text-align:center}
+#board i.t{background:#8cc5da}#board i.x{background:#ff8172;color:#2a0905}
+@media(hover:hover){#board.find button:not(:disabled):hover{background:#fff2}}
+#board small{font-size:14px;text-align:center;padding:9px 0 6px}
+</style>
+<style>
+#deck{max-width:900px;margin:auto;padding:20px 16px 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#say{grid-column:1/-1;min-height:104px;text-align:center;display:grid;align-content:center}
+#say b{font-size:clamp(34px,9vw,52px);line-height:1.05;font-weight:800}#say span{font-size:18px;margin-top:6px}
+#deck button{min-height:84px;font-size:20px;background:#f6ece3;color:#2a150e}
+#deck #go{grid-column:1/-1;min-height:clamp(120px,24vh,180px);font-size:34px;font-weight:800;background:#c42f22;color:#fff}
+#deck button:disabled{opacity:.65}#deck button:focus-visible{outline-color:#fff}
+</style>
+<style>
+#lev{max-width:900px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:52px 1fr 52px;gap:12px;align-items:center;text-align:center}
+#lev button{background:none;border-color:#c9c4bb;color:inherit;font-size:24px;padding:0}#lev button:disabled{opacity:.35}
+#lev b{font-size:20px;font-weight:800;display:block}#lev span{font-size:15px;display:block}
+#dots{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);border-block:2px solid #e9dfd0;padding-block:0;margin-bottom:16px}
+#dots i{height:44px;border-right:3px solid #c9c4bb;display:grid;place-items:center;font:800 15px/1 Chivo,Arial,sans-serif}#dots i:last-child{border:0}
+#dots u{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:#8cc5da;color:#0c222c}#dots u.x{background:none;border:2px solid #ff8172;color:#ff8172}
+#dots+p{grid-column:1/-1;font-size:15px;margin:-6px 0 14px}
+</style>
+<div id="neck"><div id="lev"><button id="ldn" aria-label="Previous level">−</button><div aria-live="polite"><b id="ln"></b><span id="lt"></span></div><button id="lup" aria-label="Next level">+</button>
+<div id="dots" role="img"></div><p id="goal">Get 8 of your last 10 right to move up.</p></div><div id="deck"><div id="say"><b id="big">Loading sounds</b><span id="sub"></span></div>
+<button id="go" disabled>Start</button><button id="back" disabled>Repeat</button><button id="skip" disabled>Skip</button></div>
+<div id="board" role="group" aria-label="Bass fretboard"></div></div>
+<style>
+#play{padding-block:22px 34px}
+#msg{min-height:78px}#ask{font-size:24px;font-weight:800;line-height:1.2}#why{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+#main{background:var(--red);color:var(--onred);flex:1 1 180px;min-height:54px;font-size:18px}
+.row button{flex:1 1 130px}
+#ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px}
+#ans button{min-height:54px}#ans button:disabled{opacity:.6}
+#ans button.ok{opacity:1;background:var(--ink);color:var(--bg)}#ans button.no{opacity:1;border-color:var(--red);text-decoration:line-through}
+#tally{display:flex;gap:28px;margin-top:18px}#tally b{font-size:22px;font-weight:800}
+</style>
+<main><section id="play" class="in">
+<p id="how">You hear two notes. Say the interval out loud in the pause, then listen for the answer. Each level starts by playing you its new intervals, and it runs until you pause it. When a level feels easy, press + to move up. Where your car supports it, the next and previous buttons skip or repeat. Set it up before you drive.</p><div id="quiz">
+<div id="msg" aria-live="polite"><p id="ask"></p><p id="why"></p></div>
+<div class="row"><button id="main"></button><button id="again">Hear it again</button><button id="mine">Hear your answer</button><button id="stay">Stay on this level</button></div>
+<div id="ans" role="group" aria-label="Answers"></div>
+<p id="tally"></p></div>
+</section>
+<style>
+#low{background:var(--card);padding-block:30px 44px}#low .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px}
+#low button{background:none;border-color:var(--line);min-height:44px}#low button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}h3{font-size:16px;margin:0 0 8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding-block:10px}details h3{margin-top:8px}
+.bar{display:grid;grid-template-columns:108px 1fr 62px;gap:10px;align-items:center;padding:5px 0}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}.bar div{height:14px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:3px;overflow:hidden}.bar u{display:block;height:100%;background:var(--ink)}
+.bar.weak u{background:var(--red)}#clear{margin-top:14px}.note{font-size:14px;margin-top:10px}
+</style>
+<section id="low"><div class="in">
+<div><h2>What to practice</h2>
+<h3>Direction</h3><div class="chips" id="dirs"></div>
+<h3>Intervals to include</h3><div class="chips" id="ivs"></div>
+<h3>Or set them by level</h3><div class="chips" id="pre"></div>
+<h3>Sound</h3><div class="chips" id="inst"></div>
+<details><summary>Note name options</summary><h3>Answers</h3><div class="chips" id="say2"></div><h3>Starting notes</h3><div class="chips" id="notes"></div></details></div>
+<div id="carset"><h2>Hands-free</h2><h3>Time to answer</h3><div class="chips" id="wait"></div>
+<h3>Before the answer</h3><div class="chips" id="twice"></div><h3>Bass pitch</h3><div class="chips" id="oct2"></div></div>
+<div id="score"><h2 id="sh"></h2><div id="stats"></div><button id="clear">Clear these scores</button>
+<p class="note">Weaker intervals come up more often. Scores stay in this browser only.</p><h3 style="margin-top:20px">Bass pitch</h3><div class="chips" id="oct"></div></div>
+</div><div class="in"><p class="note">Real bass pitch needs car speakers or headphones. If a phone is silent, check its silent switch. Instrument samples: FluidR3 GM, CC BY 3.0.</p></div></section></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const IV=[,['Minor 2nd','m2',2],['Major 2nd','M2',2],['Minor 3rd','m3',3],['Major 3rd','M3',3],['Perfect 4th','P4',4],['Tritone','TT',5],['Perfect 5th','P5',5],['Minor 6th','m6',6],['Major 6th','M6',6],['Minor 7th','m7',7],['Major 7th','M7',7],['Octave','P8',8]];
+const MODES={car:'Hands-free',ear:'By ear',see:'On the neck',find:'Find the note'};
+const LV=[,['Octave and perfect 5th',[7,12]],['Add the perfect 4th',[5]],['Add the major 3rd',[4]],['Add the minor 3rd',[3]],['Add major and minor 2nds',[1,2]],['Add major and minor 6ths',[8,9]],['Add major and minor 7ths',[10,11]],['Add the tritone: all twelve',[6]]];
+LV.forEach((l,i)=>{l.on=[...(i>1?LV[i-1].on:[]),...l[1]].sort((a,b)=>a-b)});
+const DIRS={up:'Ascending',down:'Descending',both:'Together'},OPEN=[43,38,33,28],STR='GDAE',KEY='intervalQuiz1';
+const PC=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'],INST={bass:'Bass guitar',piano:'Piano'};
+let S={mode:'car',on:[7,12],level:1,last:{},v:2,notes:PC.map((x,i)=>i),dirs:['up'],inst:['bass'],oct:1,wait:4,twice:1,say:0,st:{ear:{},see:{},find:{}},right:0,total:0,run:0};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.st)S=o.v===2?{...S,...o}:{...S,st:o.st,inst:o.inst||S.inst,oct:o.oct??1}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+// sound: recorded samples, played live or mixed into a track for hands-free
+const AC=window.AudioContext||window.webkitAudioContext,bufs={};let ctx,live=[],Q,last;
+async function load(){
+  const r=await fetch('sounds.json');if(!r.ok)throw 0;
+  const all=await r.json(),dec=new OfflineAudioContext(1,1,44100);let n=0;
+  await Promise.all(all.map(async o=>{const s=atob(o.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    bufs[o.k]=await dec.decodeAudioData(u.buffer);$('sub').textContent=Math.round(100*++n/all.length)+'%'}));
+}
+const midi=(q,p)=>pitch(p)+(q.inst==='piano'?24:12*S.oct);
+function note(q,m,t,len){const [k,lo,hi]=q.inst==='piano'?['p',52,82]:['b',28,67],b=Math.max(lo,Math.min(hi,lo+3*Math.round((m-lo)/3)));return {k:k+b,rate:2**((m-b)/12),t,len}}
+// each returns [events, seconds]
+function two(q,a,b,t){const g=q.dir==='both'?0:.9;return [[note(q,a,t,g||2),note(q,b,t+g,2)],g+2.1]}
+function voice(ks,t){const ev=[];for(const k of ks){ev.push({k,t,rate:1});t+=bufs[k].duration-.02}return [ev,t]}
+function put(c,ev,at){return ev.map(e=>{const s=c.createBufferSource(),g=c.createGain(),t=at+e.t;s.buffer=bufs[e.k];s.playbackRate.value=e.rate;s.connect(g).connect(c.destination);
+  if(e.len){g.gain.setValueAtTime(.9,t+e.len-.12);g.gain.linearRampToValueAtTime(0,t+e.len);s.start(t);s.stop(t+e.len+.02)}else s.start(t);return s})}
+function emit(ev){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=ctx||new AC();
+  const go=()=>{live.forEach(s=>{try{s.stop()}catch(e){}});live=put(ctx,ev,ctx.currentTime+.06)};
+  ctx.state==='running'?go():ctx.resume().then(go,()=>{});
+}
+const clip=n=>'n'+n[0]+(n.includes('♯')?'s':n.includes('♭')?'f':'');
+function names(q){const n=spell(Math.min(pitch(q.a),pitch(q.b)),q.iv);return q.dir==='down'?n.reverse():n}
+const nameText=q=>{const n=names(q);return n[0]+(q.dir==='both'?' and ':` ${q.dir} to `)+n[1]};
+const nameClips=q=>{const n=names(q);return [clip(n[0]),q.dir==='both'?'vand':'v'+q.dir,clip(n[1])]};
+
+// hands-free: 20 questions mixed into one track, so it plays on with the screen locked
+const au=new Audio();let T,NT,job=0,cur=-1;
+async function track(intro){
+  const rate=22050,ev=[],marks=[];let t=.3;
+  if(intro&&S.level){
+    const l=LV[S.level],m={intro:1,at:0},c=ks=>{const [e,d]=voice(ks,t);ev.push(...e);t=d+.35};marks.push(m);
+    c(['L'+S.level]);if(l[1].length){c([S.level>1?'vnew':'vthese']);
+      for(const i of l[1]){c(['v'+i]);const q=make(i),[e,d]=two(q,midi(q,q.a),midi(q,q.b),t);ev.push(...e);t+=d+.3}}
+    c(['vgo']);t+=.8;
+  }
+  for(let i=0;i<20;i++){
+    const q=make(),m={q,at:t};
+    const add=()=>{const [e,d]=two(q,midi(q,q.a),midi(q,q.b),t);ev.push(...e);t+=d};
+    add();if(S.twice)add();t+=S.wait;m.show=t;
+    let e;[e,t]=voice(['v'+q.iv],t);ev.push(...e);
+    if(S.say){t+=.15;[e,t]=voice(nameClips(q),t);ev.push(...e)}
+    t+=.35;add();t+=.9;marks.push(m);
+  }
+  const c=new OfflineAudioContext(1,Math.ceil(t*rate),rate);put(c,ev,0);
+  const d=(await c.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2));
+  [[0,0x52494646],[8,0x57415645],[12,0x666d7420],[36,0x64617461]].forEach(([o,x])=>v.setUint32(o,x));
+  v.setUint32(4,36+d.length*2,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return {marks,url:URL.createObjectURL(new Blob([v],{type:'audio/wav'}))};
+}
+const drop=x=>{if(x)URL.revokeObjectURL(x.url)};
+async function prep(){
+  const me=++job;au.pause();cur=-1;drop(T);drop(NT);T=NT=null;$('go').disabled=true;$('big').textContent='Getting ready';$('sub').textContent='';deck();
+  await new Promise(r=>setTimeout(r,250));if(me!==job||S.mode!=='car')return;
+  const x=await track(true);if(me!==job){drop(x);return}
+  T=x;au.src=x.url;$('go').disabled=false;$('big').textContent='Ready';$('sub').textContent='Press Start, then say each interval out loud.';deck();
+}
+async function ahead(){if(NT||!T)return;const me=job,x=await track();if(me!==job||NT){drop(x);return}NT=x}
+function deck(){const on=!au.paused;$('go').textContent=on?'Pause':au.currentTime>0&&T?'Resume':'Start';$('back').disabled=$('skip').disabled=!T||cur<0}
+function show(){
+  if(!T)return;const t=au.currentTime,i=T.marks.findLastIndex?T.marks.findLastIndex(m=>m.at<=t+.05):T.marks.filter(m=>m.at<=t+.05).length-1;
+  if(i<0)return;const m=T.marks[i],s=!m.intro&&t>=m.show,k=i+(s?.5:0);if(k===cur)return;cur=k;
+  $('big').textContent=m.intro?'Level '+S.level:s?IV[m.q.iv][0]:'Name that interval';$('sub').textContent=m.intro?LV[S.level][0]:s&&S.say?nameText(m.q):'';deck();
+}
+const jump=d=>{if(!T||cur<0)return;const i=Math.floor(cur)+d;if(i>=T.marks.length)return roll();au.currentTime=T.marks[Math.max(0,i)].at;cur=-1;show();au.play().catch(()=>{})};
+async function roll(){const me=job;if(!NT)await ahead();if(me!==job||!NT)return;drop(T);T=NT;NT=null;cur=-1;au.src=T.url;au.play().catch(()=>deck());}
+au.addEventListener('timeupdate',show);au.addEventListener('seeked',show);
+au.addEventListener('play',()=>{deck();ahead()});au.addEventListener('pause',deck);au.addEventListener('ended',roll);
+const start=()=>{if(!T)return;if(ctx)live.forEach(s=>{try{s.stop()}catch(e){}});au.play().catch(()=>{$('sub').textContent='The browser blocked the sound. Press Start again.'})};
+if('mediaSession' in navigator){const ms=navigator.mediaSession,H={play:start,pause:()=>au.pause(),nexttrack:()=>jump(1),previoustrack:()=>jump(0)};
+  try{ms.metadata=new MediaMetadata({title:'Interval quiz',artist:'Name it out loud'})}catch(e){}
+  for(const k in H)try{ms.setActionHandler(k,H[k])}catch(e){}}
+
+// note names, spelled so the letters match the interval
+const L='CDEFGAB',P=[0,2,4,5,7,9,11];
+function spell(low,iv){
+  let best;
+  for(let l=0;l<7;l++){
+    const wrap=x=>((x%12)+18)%12-6,x=wrap(low-P[l]),l2=(l+IV[iv][2]-1)%7,y=wrap(low+iv-P[l2]);
+    const c=Math.abs(x)*1.1+Math.abs(y);
+    if(Math.abs(x)<2&&(!best||c<best.c))best={c,n:[[l,x],[l2,y]].map(([q,z])=>L[q]+(z>0?'♯'.repeat(z):'♭'.repeat(-z)))};
+  }
+  return best.n;
+}
+const pitch=p=>OPEN[p.s]+p.f;
+
+function make(force){
+  const st=S.st[S.mode]||{},w=S.on.map(i=>{const [r,t]=st[i]||[0,0];return (1.25-(r+1)/(t+2))*(i===last&&S.on.length>2?.3:1)});
+  let x=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(k<w.length-1&&(x-=w[k])>0)k++;
+  const iv=force||S.on[k],dir=rnd(S.dirs),want=rnd(S.notes);last=iv;let all=[],base;
+  for(const c of [0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5)){base=c;
+    for(let s=0;s<4;s++)for(let f=c;f<c+6;f++)for(let s2=0;s2<4;s2++)for(let g=c;g<c+6;g++){
+      const a={s,f},b={s:s2,f:g};
+      if(pitch(a)%12===want&&pitch(b)-pitch(a)===(dir==='down'?-iv:iv)&&!(dir==='both'&&s===s2))all.push([a,b])}
+    if(all.length)break}
+  const [a,b]=rnd(all);
+  return {iv,dir,base,a,b,inst:rnd(S.inst),heard:S.mode!=='ear',done:false,pick:null,tap:null};
+}
+const playQ=()=>{emit(two(Q,midi(Q,Q.a),midi(Q,Q.b),0)[0]);if(!Q.heard){Q.heard=true;draw()}};
+const tell=()=>{let [e,t]=voice([Q.good?'vyes':'vno'],0),f;[f,t]=voice(['v'+Q.iv],t+.05);e.push(...f);if(S.say){[f,t]=voice(nameClips(Q),t+.12);e.push(...f)}
+  const [g,d]=two(Q,midi(Q,Q.a),midi(Q,Q.b),t+.25);e.push(...g);if(Q.up)e.push(...voice(['vready'],t+d+.3)[0]);emit(e)};
+function next(){Q=make();draw();if(S.mode==='ear')playQ()}
+function answer(iv,tap){
+  if(Q.done||!Q.heard)return;
+  Q.done=true;Q.pick=iv;Q.tap=tap;
+  Q.good=tap?pitch(tap)===pitch(Q.b):iv===Q.iv;
+  if(Q.good&&tap)Q.b=tap;
+  const c=S.st[S.mode][Q.iv]||[0,0];S.st[S.mode][Q.iv]=[c[0]+(Q.good?1:0),c[1]+1];
+  if(S.mode==='ear'&&S.level){const a=S.last[S.level]=[...(S.last[S.level]||[]),Q.good?1:0].slice(-10);Q.up=Q.good&&S.level<8&&a.length===10&&a.reduce((x,y)=>x+y)>7}
+  S.total++;if(Q.good){S.right++;S.run++}else S.run=0;
+  save();draw();stats();tell();$('main').focus({preventScroll:true});
+}
+function shape(){
+  const ds=Q.a.s-Q.b.s,df=Q.b.f-Q.a.f,n=(x,w)=>Math.abs(x)+' '+w+(Math.abs(x)>1?'s':'');
+  const s=ds?n(ds,'string')+(ds>0?' higher':' lower'):'Same string',f=df?n(df,'fret')+(df>0?' up':' down'):'same fret';
+  return s+', '+f+'.';
+}
+function draw(){
+  const ear=S.mode==='ear',find=S.mode==='find',same=(p,s,f)=>p&&p.s===s&&p.f===f;
+  $('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===S.mode}">${v}</button>`).join('');
+  const car=S.mode==='car';for(const i of ['deck','how','carset'])$(i).hidden=!car;for(const i of ['quiz','score'])$(i).hidden=car;$('board').hidden=car||ear;
+  level();
+  if(car)return;
+  let h='';
+  for(let s=0;s<4;s++){h+=`<b>${STR[s]}</b>`;for(let f=Q.base;f<Q.base+6;f++){
+    let d='',say='';
+    if(same(Q.a,s,f)){d='<i>1st</i>';say=', first note'}
+    else if(same(Q.b,s,f)&&(Q.done||S.mode==='see')){d=`<i class="t">${Q.done?IV[Q.iv][1]:'?'}</i>`;say=', second note'}
+    else if(Q.done&&!Q.good&&same(Q.tap,s,f)){d='<i class="x">You</i>';say=', your answer'}
+    const inl=(s===1&&[3,5,7,9].includes(f))||((s===0||s===2)&&f===12);
+    h+=`<button class="${f?'':'open'}${inl?' dot':''}" style="--w:${2+s}px" data-s="${s}" data-f="${f}" aria-label="${STR[s]} string, ${f?'fret '+f:'open'}${say}" ${find&&!Q.done?'':'disabled'}>${d}</button>`}}
+  h+='<small></small>';for(let f=Q.base;f<Q.base+6;f++)h+=`<small>${f||'open'}</small>`;
+  $('board').innerHTML=h;$('board').className=find?'find':'';
+  const nm=IV[Q.iv][0],art=nm==='Octave'?'an octave':'a '+nm.toLowerCase();
+  if(Q.done){
+    $('ask').textContent=Q.good?`Yes, ${art}.`:`No, it’s ${art}.`;
+    let mid='';if(!Q.good&&Q.tap){const v=Math.abs(pitch(Q.tap)-pitch(Q.a));mid=v>=1&&v<=12?`You tapped ${IV[v][1]==='P8'?'an octave':'a '+IV[v][0].toLowerCase()}${pitch(Q.tap)<pitch(Q.a)?' below':' above'}. `:''}
+    $('why').textContent=mid+(S.say?nameText(Q)+'. ':'')+(ear?(Q.up?'You’re ready for level '+(S.level+1)+'.':''):shape());
+  }else{
+    $('ask').textContent=find?`Tap ${art} ${Q.dir==='down'?'below':'above'} the first note.`:ear?(Q.heard?'What interval is it?':'Listen, then name the interval.'):`What interval is it${Q.dir==='down'?', going down':''}?`;
+    $('why').textContent='';
+  }
+  $('main').textContent=Q.up?'Go to level '+(S.level+1):Q.done?'Next':ear&&!Q.heard?'Play the interval':ear?'Hear it again':find?'Hear the first note':'Hear it as a hint';
+  $('again').hidden=!Q.done;$('stay').hidden=!Q.up;$('mine').hidden=!Q.done||Q.good;
+  $('ans').hidden=find;
+  $('ans').innerHTML=S.on.map(i=>`<button data-i="${i}" class="${Q.done?(i===Q.iv?'ok':i===Q.pick?'no':''):''}" ${Q.done||!Q.heard?'disabled':''}>${IV[i][0]}</button>`).join('');
+  $('tally').innerHTML=`<span><b>${S.right}</b> of ${S.total} right</span><span><b>${S.run}</b> in a row</span>`;
+}
+function level(){
+  const l=S.level,a=S.last[l]||[],e=S.mode==='ear'&&l>0;
+  $('ln').textContent=l?'Level '+l:'Your own mix';$('lt').textContent=l?LV[l][0]:S.on.length+' intervals';
+  $('ldn').disabled=l===1;$('lup').disabled=l===8;$('dots').hidden=$('goal').hidden=!e;$('goal').textContent=l===8?'Top level. These are your last 10 answers.':'Get 8 of your last 10 right to move up.';
+  $('dots').innerHTML=Array.from({length:10},(x,i)=>`<i>${i<a.length?a[i]?'<u>✓</u>':'<u class="x">✕</u>':''}</i>`).join('');
+  $('dots').setAttribute('aria-label',`${a.reduce((x,y)=>x+y,0)} right of the last ${a.length}`);
+}
+function setLevel(n){S.level=n;S.on=[...LV[n].on];last=0;fresh()}
+function chips(){
+  const b=(k,v,on)=>`<button data-k="${k}" ${on===undefined?'':`aria-pressed="${on}"`}>${v}</button>`;
+  $('pre').innerHTML=LV.map((v,i)=>i?b(i,i,S.level===i):'').join('');
+  $('ivs').innerHTML=IV.map((v,i)=>v&&b(i,v[0],S.on.includes(i))).join('');
+  $('dirs').innerHTML=Object.entries(DIRS).map(([k,v])=>b(k,v,S.dirs.includes(k))).join('');
+  $('notes').innerHTML=b('all','All notes',S.notes.length===12)+b('nat','Naturals',S.notes.join()==='0,2,4,5,7,9,11')+PC.map((n,i)=>b(i,n,S.notes.includes(i))).join('');
+  $('inst').innerHTML=Object.entries(INST).map(([k,v])=>b(k,v,S.inst.includes(k))).join('');
+  $('oct').innerHTML=$('oct2').innerHTML=b(1,'Octave up',S.oct===1)+b(0,'Real bass pitch',S.oct===0);
+  $('wait').innerHTML=[2,3,4,6,8].map(n=>b(n,n+' seconds',S.wait===n)).join('');
+  $('twice').innerHTML=b(0,'Play once',!S.twice)+b(1,'Play twice',!!S.twice);
+  $('say2').innerHTML=b(0,'Interval only',!S.say)+b(1,'Add note names',!!S.say);
+}
+function stats(){
+  if(S.mode==='car')return;
+  const st=S.st[S.mode];$('sh').textContent='Accuracy: '+MODES[S.mode].toLowerCase();
+  $('stats').innerHTML=S.on.map(i=>{const [r,t]=st[i]||[0,0],p=t?Math.round(100*r/t):0;return `<div class="bar${t>2&&p<70?' weak':''}"><span>${IV[i][0]}</span><div><u style="width:${p}%"></u></div><span>${t?p+'%':'Not yet'}</span></div>`}).join('');
+}
+const fresh=()=>{save();live.forEach(s=>{try{s.stop()}catch(e){}});Q=make();draw();chips();stats();if(ok){if(S.mode==='car')prep();else{job++;au.pause()}}};
+let ok=false;
+const multi=(k,v)=>{const a=S[k],has=a.includes(v);if(has&&a.length<2)return;S[k]=has?a.filter(x=>x!==v):[...a,v];fresh()};
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=b.dataset;fn(p);
+  if(p.k!==undefined||p.m)$(id).querySelector(p.m?`[data-m="${p.m}"]`:`[data-k="${p.k}"]`)?.focus({preventScroll:true})});
+on('modes',d=>{S.mode=d.m;fresh()});
+on('board',d=>{const p={s:+d.s,f:+d.f};if(p.s===Q.a.s&&p.f===Q.a.f)return;answer(null,p)});
+on('ans',d=>answer(+d.i));
+on('pre',d=>{setLevel(+d.k)});
+on('ivs',d=>{const i=+d.k,has=S.on.includes(i);if(has&&S.on.length<3)return;S.level=0;S.on=has?S.on.filter(x=>x!==i):[...S.on,i].sort((a,b)=>a-b);fresh()});
+on('dirs',d=>multi('dirs',d.k));on('inst',d=>multi('inst',d.k));
+on('notes',d=>{if(d.k==='all')S.notes=PC.map((x,i)=>i);else if(d.k==='nat')S.notes=[0,2,4,5,7,9,11];else if(S.notes.length===12)S.notes=[+d.k];else{multi('notes',+d.k);S.notes.sort((a,b)=>a-b);chips();return}fresh()});
+for(const i of ['oct','oct2'])on(i,d=>{S.oct=+d.k;fresh()});
+on('wait',d=>{S.wait=+d.k;fresh()});on('twice',d=>{S.twice=+d.k;fresh()});on('say2',d=>{S.say=+d.k;fresh()});
+$('go').onclick=()=>au.paused?start():au.pause();$('skip').onclick=()=>jump(1);$('back').onclick=()=>jump(0);
+$('main').onclick=()=>{if(Q.up){setLevel(S.level+1);playQ()}else if(Q.done)next();else if(S.mode==='find')emit([note(Q,midi(Q,Q.a),0,2)]);else playQ()};
+$('again').onclick=playQ;$('stay').onclick=()=>{S.last[S.level]=[];save();next()};
+$('ldn').onclick=()=>setLevel(S.level?S.level-1:1);$('lup').onclick=()=>setLevel(S.level+1);
+$('mine').onclick=()=>{const a=midi(Q,Q.a);emit(two(Q,a,Q.tap?midi(Q,Q.tap):a+(Q.dir==='down'?-Q.pick:Q.pick),0)[0])};
+let arm;$('clear').onclick=()=>{const b=$('clear');if(!arm){b.textContent='Tap again to clear';arm=setTimeout(()=>{arm=0;b.textContent='Clear these scores'},3000);return}
+  clearTimeout(arm);arm=0;b.textContent='Clear these scores';S.st[S.mode]={};S.right=S.total=S.run=0;if(S.mode==='ear')S.last={};save();draw();stats()};
+Q=make();draw();chips();stats();$('main').disabled=true;
+load().then(()=>{ok=true;$('main').disabled=false;if(S.mode==='car')prep()},()=>{$('big').textContent='Sounds did not load';$('sub').textContent='Check your connection and reload the page.';$('why').textContent='The sounds did not load. Reload the page to try again.'});
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
