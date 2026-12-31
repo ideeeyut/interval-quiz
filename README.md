@@ -10,6 +10,7 @@ To install it, open that link on your phone. On iPhone, use Share, then Add to H
 
 - **Hands-free:** runs on its own until you pause it. Not scored.
 - **By ear:** tap your answer. Get 8 of your last 10 right to move up a level.
+- **Up or down:** say whether two notes are ascending or descending. Also available hands-free.
 - **On the neck:** name the interval shown on a bass fretboard.
 - **Find the note:** tap the note that completes the interval.
 
